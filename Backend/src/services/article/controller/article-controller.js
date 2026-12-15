@@ -51,7 +51,7 @@ class ArticleController {
             isi,
             foto,
             statusTerbit,
-            statusTop,
+            statusTop
         });
 
         if(!article) {
