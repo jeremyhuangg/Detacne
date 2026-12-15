@@ -4,18 +4,18 @@ import TokenManager from '../../../security/token-manager.js';
 import response from '../../../utils/response.js';
 import { InvariantError, AuthenticationError, AuthorizationError } from '../../../exceptions/index.js';
 
-class AuthenticationController{
+class AuthenticationController {
     async login(req, res, next) {
         const { email, password } = req.validated;
         const userId = await UserRepositories.verifyUserCredential(email, password);
 
-        if(!userId) {
+        if (!userId) {
             return next(new AuthenticationError('Kredensial yang Anda berikan salah'));
         }
 
-        const verifiedUser = await UserRepositories.verifyVerfiedUser(userId);
+        const verifiedUser = await UserRepositories.verifyVerfiedUser(userId.id);
 
-        if(!verifiedUser) {
+        if (!verifiedUser) {
             return next(new AuthorizationError('Akun belum terverifikasi')); // 403 forbidden
         }
 
@@ -35,7 +35,7 @@ class AuthenticationController{
 
         const result = await AuthenticationRepositories.verifyRefreshToken(refreshToken);
 
-        if(!result){
+        if (!result) {
             return next(new InvariantError('Refresh token tidak valid'));
         }
 
@@ -50,7 +50,7 @@ class AuthenticationController{
 
         const result = await AuthenticationRepositories.verifyRefreshToken(refreshToken);
 
-        if(!result){
+        if (!result) {
             return next(new InvariantError('Refresh token tidak valid'));
         }
 
