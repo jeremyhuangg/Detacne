@@ -1,4 +1,4 @@
-import Pool from 'pg';
+import { Pool } from 'pg';
 
 class HistoryRepositories {
     constructor() {
@@ -33,13 +33,13 @@ class HistoryRepositories {
 
         const result = await this.pool.query(query);
 
-        if(!result.rows.length) {
+        if (!result.rows.length) {
             return true;
         }
 
         const history = result.rows[0];
 
-        if(history.user_id !== owner) {
+        if (history.user_id !== owner) {
             return null;
         }
 

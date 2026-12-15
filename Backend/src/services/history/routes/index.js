@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import historyController from '../controller/history-controller.js';
-import authenticateToken from '../../../security/token-manager.js';
+import authenticateToken from '../../../middlewares/auth.js';
 
 const router = Router();
 
