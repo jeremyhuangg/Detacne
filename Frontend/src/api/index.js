@@ -46,10 +46,8 @@ export const api = {
   articles: {
     list: (query) => request('/articles', { query }).then((r) => r.items || r),
     get: (id) => request(`/articles/${encodeURIComponent(id)}`),
-    create: json('POST', '/admin/articles'),
-    update: (id, body) => request(`/admin/articles/${encodeURIComponent(id)}`, { method: 'PUT', body }),
-    remove: (id) => request(`/admin/articles/${encodeURIComponent(id)}`, { method: 'DELETE' }),
-    bulk: json('POST', '/admin/articles/bulk'),
-    activity: () => request('/admin/activity')
+    create: json('POST', '/articles'),
+    update: (id, body) => request(`/articles/${encodeURIComponent(id)}`, { method: 'PUT', body }),
+    remove: (id) => request(`/articles/${encodeURIComponent(id)}`, { method: 'DELETE' })
   }
 }

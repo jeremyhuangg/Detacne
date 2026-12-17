@@ -7,10 +7,10 @@ export class ArticleController {
   }
 
   async getArticles() {
-    return (await api.articles.list()).map(Article.fromApi)
+    return (await api.articles.list()).map(Article.fromBackend)
   }
 
   async getArticlesDetail(id) {
-    return Article.fromApi(await api.articles.get(id))
+    return Article.fromBackend(await api.articles.get(id))
   }
 }

@@ -2143,15 +2143,17 @@ ${edit ? "" : `<p class="small" style="margin-top:14px"><a href="#/articles" dat
     if (dl) {
       const i = articles.findIndex((x) => x.id === dl.dataset.delArticle);
       if (i >= 0 && confirm('Hapus artikel "' + articles[i].title + '"?')) {
-        logAct("Menghapus artikel: " + articles[i].title);
-        adminPage.deleteArticle(articles[i].id).catch(() => {
-        });
-        articles.splice(i, 1);
-        saveArticles();
-        closeModal();
-        renderArticles();
-        if (state.route === "article") go("dashboard?tab=artikel");
-        toast("Artikel dihapus.");
+        const art = articles[i];
+        adminPage.deleteArticle(art.id).then(() => {
+          logAct("Menghapus artikel: " + art.title);
+          const j = articles.findIndex((x) => x.id === art.id);
+          if (j >= 0) articles.splice(j, 1);
+          saveArticles();
+          closeModal();
+          renderArticles();
+          if (state.route === "article") go("dashboard?tab=artikel");
+          toast("Artikel dihapus.");
+        }).catch((err) => toast(err.message || "Artikel gagal dihapus."));
       }
       return;
     }
@@ -2180,23 +2182,42 @@ ${edit ? "" : `<p class="small" style="margin-top:14px"><a href="#/articles" dat
         toast("Judul dan ringkasan wajib diisi.");
         return;
       }
-      const f = { title: t, category: $("#afCat").value, read: (parseInt($("#afRead").value) || 5) + " menit", desc: d, body: $("#afBody").value.trim(), img, featured: $("#afFeat").checked, status: $("#afStatus").value };
-      if (sv.dataset.mode === "edit") {
-        const a = articles.find((x) => x.id === sv.dataset.saveArticle);
-        if (!a) return;
-        Object.assign(a, f);
-      } else articles.unshift({ ...f, id: "c" + Date.now().toString(36), emoji: "pen", custom: true, date: todayKey() });
-      logAct((sv.dataset.mode === "edit" ? "Mengubah artikel: " : "Menambah artikel: ") + t);
-      {
-        const rec = sv.dataset.mode === "edit" ? articles.find((x) => x.id === sv.dataset.saveArticle) : articles[0];
-        if (rec) (sv.dataset.mode === "edit" ? adminPage.updateArticle(MVC.Article.fromApi(rec)) : adminPage.createArticle(MVC.Article.fromApi(rec))).catch(() => {
-        });
+      if (t.length < 5 || t.length > 100) {
+        toast("Judul harus 5 sampai 100 karakter.");
+        return;
       }
-      saveArticles();
-      closeModal();
-      renderArticles();
-      if (state.route === "article") renderArticlePage();
-      toast(sv.dataset.mode === "edit" ? "Artikel diperbarui." : "Artikel ditambahkan.");
+      if (d.length < 5 || d.length > 500) {
+        toast("Ringkasan harus 5 sampai 500 karakter.");
+        return;
+      }
+      if (!$("#afBody").value.trim()) {
+        toast("Isi artikel wajib diisi.");
+        return;
+      }
+      const f = { title: t, category: $("#afCat").value, read: (parseInt($("#afRead").value) || 5) + " menit", desc: d, body: $("#afBody").value.trim(), img, featured: $("#afFeat").checked, status: $("#afStatus").value };
+      const mode = sv.dataset.mode, editId = sv.dataset.saveArticle;
+      (async () => {
+        try {
+          if (mode === "edit") {
+            const a = articles.find((x) => x.id === editId);
+            if (!a) return;
+            await adminPage.updateArticle(MVC.Article.fromApi({ ...a, ...f }));
+            Object.assign(a, f);
+          } else {
+            const created = await adminPage.createArticle(MVC.Article.fromApi({ ...f, id: "" }));
+            articles.unshift({ ...f, id: created.articleId, emoji: "pen", custom: true, date: todayKey() });
+          }
+        } catch (err) {
+          toast(err.message || "Artikel gagal disimpan.");
+          return;
+        }
+        logAct((mode === "edit" ? "Mengubah artikel: " : "Menambah artikel: ") + t);
+        saveArticles();
+        closeModal();
+        renderArticles();
+        if (state.route === "article") renderArticlePage();
+        toast(mode === "edit" ? "Artikel diperbarui." : "Artikel ditambahkan.");
+      })();
     }
   });
   const rp = document.createElement("div");
@@ -2270,5 +2291,8 @@ ${edit ? "" : `<p class="small" style="margin-top:14px"><a href="#/articles" dat
   routeFromHash();
   renderCalendar();
   renderArticles();
-  articlePage.showArticleList().then((l) => { articles = l.map((a) => a.toApi()); renderArticles(); }).catch(() => {});
+  articlePage.showArticleList().then((l) => {
+    if (l.length) articles = l.map((a) => { const o = a.toApi(); o.date = o.date || todayKey(); return o; });
+    renderArticles();
+  }).catch(() => {});
 }
