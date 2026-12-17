@@ -10,7 +10,7 @@ class HistoryController {
     }
 
     async getHistoryById(req, res, next) {
-        const id = req.params;
+        const { id } = req.params;
         const { id: owner } = req.user;
 
         const isOwner = await historyRepositories.verifyHistoryAccess(id, owner);
