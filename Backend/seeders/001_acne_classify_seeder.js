@@ -32,24 +32,26 @@ const acneClassify = [
 ];
 
 async function seed() {
+    const client = await pool.connect();
+
     try {
-        await pool.query('BEGIN');
+        await client.query('BEGIN');
 
         for (const data of acneClassify) {
-            await pool.query(
+            await client.query(
                 'INSERT INTO acne_classify (id, acne, description) VALUES ($1, $2, $3)',
                 [data.id, data.acne, data.description]
             );
         }
 
-        await pool.query('COMMIT');
+        await client.query('COMMIT');
 
         console.log('Acne classify seeding completed.');
     } catch (error) {
-        await pool.query('ROLLBACK');
+        await client.query('ROLLBACK');
         console.error('Acne classify seeding failed:', error);
-        process.exitCode = 1;
     } finally {
+        client.release();
         await pool.end();
     }
 }
