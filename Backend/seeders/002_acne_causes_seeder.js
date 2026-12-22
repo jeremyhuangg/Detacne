@@ -48,17 +48,17 @@ async function seed() {
 
         for (const data of acneCauses) {
             await pool.query(
-                'INSERT INTO acne_classify (id, cause) VALUES ($1, $2)',
+                'INSERT INTO acne_causes(id, cause) VALUES ($1, $2)',
                 [data.id, data.cause]
             );
         }
 
         await pool.query('COMMIT');
 
-        console.log('Acne classify seeding completed.');
+        console.log('Acne causes seeding completed.');
     } catch (error) {
         await pool.query('ROLLBACK');
-        console.error('Acne classify seeding failed:', error);
+        console.error('Acne causes seeding failed:', error);
         process.exitCode = 1;
     } finally {
         await pool.end();
