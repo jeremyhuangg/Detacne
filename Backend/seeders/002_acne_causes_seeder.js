@@ -46,7 +46,7 @@ async function seed() {
     try {
         await pool.query('BEGIN');
 
-        for (const data of acneClassify) {
+        for (const data of acneCauses) {
             await pool.query(
                 'INSERT INTO acne_classify (id, cause) VALUES ($1, $2)',
                 [data.id, data.cause]
