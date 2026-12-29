@@ -39,11 +39,11 @@ export async function boot() {
     const sev = r.severity || "";
     box.innerHTML = head + `<div class="ai-summary"><div class="ai-sum-top"><div><strong>${Number(r.total)}</strong><span class="lbl">jerawat terdeteksi dari ${keys.length} jenis</span></div><span class="tag ${sevClass(sev)}">${esc(sev)}</span></div><div class="ai-bar" role="img" aria-label="Proporsi jenis jerawat">${keys.map((k) => `<i style="flex:${Number(cnt[k])};--c:${col(k)}"></i>`).join("")}</div><div class="ai-legend">${keys.map((k) => `<span style="--c:${col(k)}"><i class="dot"></i>${esc(ACNE_INFO[k.toLowerCase()].n)} <b>${Number(cnt[k])}</b> (${Math.round(Number(cnt[k]) / tot * 100)}%)</span>`).join("")}</div></div><div class="ai-grid">${keys.map((k) => {
       const i = ACNE_INFO[k.toLowerCase()];
-      return `<article class="ai-item" style="--c:${col(k)}"><div class="ai-head"><i class="dot"></i><b>${i.n}</b><span class="ai-count"><strong>${Number(cnt[k])}</strong>terdeteksi</span></div><em>${i.t}</em><p>${i.d}</p><h5>Faktor penyebab</h5><ul>${i.c.map((c) => "<li>" + c + "</li>").join("")}</ul></article>`;
+      return `<article class="ai-item" style="--c:${col(k)}"><div class="ai-head"><i class="dot"></i><b>${i.n}</b><span class="ai-count"><strong>${Number(cnt[k])}</strong>terdeteksi</span></div><em>${i.t}</em><p>${i.d}</p><h5>Faktor penyebab</h5><ul>${i.c.map((c) => "<li>" + c + "</li>").join("")}</ul><h5 style="margin-top:14px">Solusi</h5><ul>${solusi(k.toLowerCase()).map((s) => "<li>" + s + "</li>").join("")}</ul></article>`;
     }).join("")}</div><small class="ai-foot">Info umum, bukan diagnosis.</small>`;
   }
   function paintResult(r, o = {}) {
-    renderBahan(r);
+    renderBahan();
     renderAcneInfo(r);
     $("#mockNotice")?.classList.toggle("hidden", true);
     $("#typeBody").innerHTML = Object.entries(normCounts(r.counts)).filter(([, v]) => Number(v) > 0).map(([k, v]) => `<tr><td>${esc(ACNE_INFO[k].n)}</td><td style="text-align:right">${Number(v)}</td></tr>`).join("") + `<tr><td><b>Total terdeteksi</b></td><td style="text-align:right"><b>${Number(r.total)}</b></td></tr>`;
@@ -501,7 +501,7 @@ export async function boot() {
     preview.src = "";
     $("#changePhoto").style.display = "none";
     empty.classList.remove("hidden");
-    empty.innerHTML = '<div class="upload-ico"><svg class="ic " aria-hidden="true"><use href="#i-up"/></svg></div><h3>Tarik foto ke sini</h3><p>atau pilih foto dari perangkatmu</p><div style="display:flex;gap:9px;flex-wrap:wrap;justify-content:center"><button class="btn btn-primary" type="button" id="choosePhoto">Pilih foto</button><button class="btn btn-outline" type="button" id="takePhoto">Ambil foto</button><button class="btn btn-outline" type="button" id="useDemoPhoto">Gunakan foto demo</button></div><small style="display:block;margin-top:13px;color:var(--muted);font-size:10px">JPG, PNG, atau WEBP \xB7 maksimal 10 MB</small>';
+    empty.innerHTML = '<div class="upload-ico"><svg class="ic " aria-hidden="true"><use href="#i-up"/></svg></div><h3>Tarik foto ke sini</h3><p>atau pilih foto dari perangkatmu</p><div style="display:flex;gap:9px;flex-wrap:wrap;justify-content:center"><button class="btn btn-primary" type="button" id="choosePhoto">Pilih foto</button><button class="btn btn-outline" type="button" id="takePhoto">Ambil foto</button><button class="btn btn-outline" type="button" id="useDemoPhoto">Gunakan foto demo</button></div><small style="display:block;margin-top:13px;color:var(--muted);font-size:10px">JPG atau PNG \xB7 maksimal 10 MB</small>';
     $("#choosePhoto").addEventListener("click", () => input.click());
     $("#useDemoPhoto")?.addEventListener("click", () => {
       state.photoName = "Foto";
@@ -585,7 +585,7 @@ export async function boot() {
     const mb = $("#moreArticles");
     mb.classList.toggle("hidden", totalArt <= 6);
     mb.textContent = state.artAll ? "Tampilkan lebih sedikit" : "Lebih lanjut";
-    $("#articleCards").innerHTML = items.map((a) => `<article class="article-card"><div class="article-art"></div><div class="article-text"><span class="tag">${esc(a.category)}</span><h3>${esc(a.title)}</h3><p>${esc(a.desc)}</p><div class="article-meta">${a.read} baca \xB7 ${a.custom ? "Artikel DETACNE" : "Artikel"}</div><button class="btn btn-ghost" data-article="${esc(a.id)}">Baca artikel</button></div></article>`).join("") || '<div class="empty-state">Tidak ada artikel yang cocok. Coba kata kunci lain.</div>';
+    $("#articleCards").innerHTML = items.map((a) => `<article class="article-card"><div class="article-art"></div><div class="article-text"><span class="tag">${esc(a.category)}</span><h3>${esc(a.title)}</h3><p>${esc(a.desc)}</p><div class="article-meta">${a.custom ? "Artikel DETACNE" : "Artikel"}</div><button class="btn btn-ghost" data-article="${esc(a.id)}">Baca artikel</button></div></article>`).join("") || '<div class="empty-state">Tidak ada artikel yang cocok. Coba kata kunci lain.</div>';
     $$("#articleFilters .chip").forEach((b) => b.classList.toggle("active", b.dataset.category === state.articleCategory));
     $$("[data-article]").forEach((b) => b.onclick = () => {
       location.hash = "#/article?id=" + encodeURIComponent(b.dataset.article);
@@ -612,7 +612,7 @@ export async function boot() {
       return;
     }
     const body = a.body ? a.body.split(/\n\s*\n/).map((x) => `<p>${esc(x)}</p>`).join("") : `<p>Mulailah dari informasi umum yang sederhana dan perhatikan bagaimana kulitmu merespons. Hindari mengikuti banyak tren perawatan sekaligus, dan hentikan pemakaian produk yang menimbulkan iritasi.</p><p>Konten ini merupakan contoh materi di website dummy. Untuk keluhan yang menetap atau memburuk, konsultasikan dengan tenaga kesehatan yang sesuai.</p>`;
-    box.innerHTML = top + `<div class="art-grid"><img class="cover" src="${esc(imgFor(a))}" alt="" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${esc(fbImg(a))}'"><div class="art-main"><span class="tag">${esc(a.category)}</span><h1>${esc(a.title)}</h1><div class="meta">${esc(fmtDate(a.date))} \xB7 ${esc(a.read)} baca \xB7 ${metaLabel(a)}</div><div class="art-body"><p>${esc(a.desc)}</p>${body}</div><div class="notice" style="margin-top:22px"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>${metaLabel(a)} \xB7 ${esc(a.read)} baca</span></div></div></div>`;
+    box.innerHTML = top + `<div class="art-grid"><img class="cover" src="${esc(imgFor(a))}" alt="" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${esc(fbImg(a))}'"><div class="art-main"><span class="tag">${esc(a.category)}</span><h1>${esc(a.title)}</h1><div class="meta">${esc(fmtDate(a.date))} \xB7 ${metaLabel(a)}</div><div class="art-body"><p>${esc(a.desc)}</p>${body}</div><div class="notice" style="margin-top:22px"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>${metaLabel(a)}</span></div></div></div>`;
   }
   const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
   const days = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
@@ -1254,9 +1254,12 @@ export async function boot() {
     { n: "Ceramide, glycerin, hyaluronic acid", f: "Pelembap", d: "Menjaga lapisan pelindung kulit tetap sehat, penting saat memakai bahan aktif yang bisa mengeringkan.", u: "Pilih tekstur gel atau ringan", ic: "jar" },
     { n: "Tabir surya SPF 30+", f: "Perlindungan", d: "Pilih tekstur ringan berlabel non-comedogenic. Filter mineral seperti zinc oxide umumnya nyaman untuk kulit berjerawat.", u: "SPF 30 atau lebih", ic: "tube" }
   ];
-  function renderBahan(r) {
-    const cnt = normCounts(r.counts), sc = (b) => b.t.reduce((a, t) => a + (Number(cnt[t]) || 0), 0), pick = BAHAN.filter((b) => sc(b) > 0).sort((a, b) => sc(b) - sc(a)).slice(0, 4);
-    $("#ingredientGrid").innerHTML = pick.concat(BAHAN_DASAR).map((b) => `<article class="product ingredient"><span class="tag">${b.f}</span><h4>${b.n}</h4><p>${b.d}</p><div class="price">${b.u}</div></article>`).join("");
+  function solusi(k) {
+    if (k === "cyst") return ["Periksakan ke dokter kulit. Jangan dipencet dan jangan diobati sendiri."];
+    return BAHAN.filter((b) => b.t.includes(k)).map((b) => "<b>" + b.n + "</b> (" + b.u + "): " + b.d);
+  }
+  function renderBahan() {
+    $("#ingredientGrid").innerHTML = BAHAN_DASAR.map((b) => `<article class="product ingredient"><span class="tag">${b.f}</span><h4>${b.n}</h4><p>${b.d}</p><div class="price">${b.u}</div></article>`).join("");
   }
   document.addEventListener("click", (e) => {
     const sm = e.target.closest(".faq summary");
@@ -2060,7 +2063,7 @@ export async function boot() {
       return;
     }
     const [m, ...r] = f;
-    box.innerHTML = `<article class="article-feature"><div class="article-art"></div><div class="article-text"><span class="tag">${esc(m.category)}</span><h3>${esc(m.title)}</h3><p>${esc(m.desc)}</p><div class="article-meta">${esc(m.read)} baca \xB7 ${metaLabel(m)}</div><button class="btn btn-primary" style="margin-top:15px" data-article="${esc(m.id)}">Baca artikel</button></div></article>` + (r.length ? `<div class="article-side">${r.map((a, i) => `<article class="article-mini"><div class="mini-art" style="background:${MINI_BG[i % 4]}"></div><div><span class="tag">${esc(a.category)}</span><h4>${esc(a.title)}</h4><p>${esc(a.read)} baca \xB7 ${metaLabel(a)}</p><button class="btn btn-ghost" data-article="${esc(a.id)}">Baca</button></div></article>`).join("")}</div>` : "");
+    box.innerHTML = `<article class="article-feature"><div class="article-art"></div><div class="article-text"><span class="tag">${esc(m.category)}</span><h3>${esc(m.title)}</h3><p>${esc(m.desc)}</p><div class="article-meta">${metaLabel(m)}</div><button class="btn btn-primary" style="margin-top:15px" data-article="${esc(m.id)}">Baca artikel</button></div></article>` + (r.length ? `<div class="article-side">${r.map((a, i) => `<article class="article-mini"><div class="mini-art" style="background:${MINI_BG[i % 4]}"></div><div><span class="tag">${esc(a.category)}</span><h4>${esc(a.title)}</h4><p>${metaLabel(a)}</p><button class="btn btn-ghost" data-article="${esc(a.id)}">Baca</button></div></article>`).join("")}</div>` : "");
   }
   function decorateArticles() {
     $("#addArticleBtn").style.display = isAdmin() ? "" : "none";
@@ -2098,7 +2101,7 @@ export async function boot() {
     const edit = !!a;
     return `<label class="form-field"><span>Judul</span><input class="input" id="afTitle" value="${esc(a?.title || "")}"></label>
 <label class="form-field"><span>Kategori</span><select class="input" id="afCat">${ARTICLE_CATS.map((x) => `<option${a?.category === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label>
-<label class="form-field"><span>Waktu baca (menit)</span><input class="input" id="afRead" type="number" min="1" max="60" value="${parseInt(a?.read) || 5}"></label>
+
 <label class="form-field"><span>Ringkasan</span><textarea class="input" id="afDesc" rows="2">${esc(a?.desc || "")}</textarea></label>
 <label class="form-field"><span>Isi artikel (pisahkan paragraf dengan baris kosong; kosong = teks contoh bawaan)</span><textarea class="input" id="afBody" rows="8">${esc(a?.body || "")}</textarea></label>
 <label class="form-field"><span>Link foto (https://...)</span><input class="input" id="afImg" type="url" placeholder="https://..." value="${esc(a && /^https?:\/\//i.test(a.img || "") ? a.img : "")}"></label>
@@ -2194,7 +2197,7 @@ ${edit ? "" : `<p class="small" style="margin-top:14px"><a href="#/articles" dat
         toast("Isi artikel wajib diisi.");
         return;
       }
-      const f = { title: t, category: $("#afCat").value, read: (parseInt($("#afRead").value) || 5) + " menit", desc: d, body: $("#afBody").value.trim(), img, featured: $("#afFeat").checked, status: $("#afStatus").value };
+      const f = { title: t, category: $("#afCat").value, desc: d, body: $("#afBody").value.trim(), img, featured: $("#afFeat").checked, status: $("#afStatus").value };
       const mode = sv.dataset.mode, editId = sv.dataset.saveArticle;
       (async () => {
         try {
