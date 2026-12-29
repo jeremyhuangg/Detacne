@@ -25,7 +25,6 @@ export class Article {
       extra: {
         category: row.kategori,
         desc: row.ringkasan,
-        read: '5 menit',
         featured: !!row.status_top,
         status: row.status_terbit ? 'published' : 'draft',
         emoji: 'pen',

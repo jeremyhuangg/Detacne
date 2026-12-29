@@ -10,7 +10,7 @@ export class DetectionController {
 
   validateImage(image) {
     if (!image) return 'Pilih foto terlebih dahulu.'
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(image.type)) return 'Format belum didukung. Gunakan JPG, PNG, atau WEBP.'
+    if (!['image/jpeg', 'image/png'].includes(image.type)) return 'Format belum didukung. Gunakan JPG atau PNG.'
     if (image.size > 10 * 1024 * 1024) return 'Ukuran foto melebihi 10 MB.'
     return ''
   }
