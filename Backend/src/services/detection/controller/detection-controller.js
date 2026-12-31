@@ -1,9 +1,9 @@
-import scanRepositories from '../repositories/scan_repositories.js';
+import detectionRepositories from '../repositories/detection-repositories.js';
 import response from '../../../utils/response.js';
 import { InvariantError } from '../../../exceptions/index.js';
 
-class ScanController{
-    async scan (req, res, next) {
+class DetectionController{
+    async detect (req, res, next) {
         const { imageKey } = req.validated;
 
         try {
@@ -15,11 +15,11 @@ class ScanController{
 
             if(!mlResponse.ok) {
                 const errText = await mlResponse.text();
-                return next(new InvariantError(`Gagal memproses scan: ${errText}`));
+                return next(new InvariantError(`Gagal memproses deteksi: ${errText}`));
             }
 
             const result = await mlResponse.json();
-            return response(res, 200, 'Scan berhasil', result);
+            return response(res, 200, 'Deteksi berhasil', result);
         } catch (error) {
             return next(error);
         }
@@ -29,14 +29,14 @@ class ScanController{
         const { id: userId } = req.user;
         const { imageKey, acne } = req.validated;
 
-        const result = await scanRepositories.saveScanResult(userId, imageKey, acne);
+        const result = await detectionRepositories.saveDetectionResult(userId, imageKey, acne);
 
         if(!result) {
-            return next(new InvariantError('Hasil scan gagal disimpan'));
+            return next(new InvariantError('Hasil deteksi gagal disimpan'));
         }
 
-        response(res, 201, 'Hasil scan berhasil disimpan');
+        response(res, 201, 'Hasil deteksi berhasil disimpan');
     }
 };
 
-export default new ScanController;
+export default new DetectionController;

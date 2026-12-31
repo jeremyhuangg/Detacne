@@ -2,12 +2,12 @@ import { Pool } from 'pg';
 import { nanoid } from 'nanoid';
 import { InvariantError } from '../../../exceptions/index.js';
 
-class ScanRepositories{
+class DetectionRepositories{
     constructor() {
         this.pool = new Pool();
     }
 
-    async saveScanResult(userId, imageKey, acne) {
+    async saveDetectionResult(userId, imageKey, acne) {
         const client = await this.pool.connect();
 
         try {
@@ -60,4 +60,4 @@ class ScanRepositories{
     }
 };
 
-export default new ScanRepositories;
+export default new DetectionRepositories;

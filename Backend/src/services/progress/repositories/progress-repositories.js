@@ -1,11 +1,11 @@
 import { Pool } from 'pg';
 
-class HistoryRepositories {
+class ProgressRepositories {
     constructor() {
         this.pool = new Pool();
     }
 
-    async getHistory(owner) {
+    async getProgress(owner) {
         const query = {
             text: 'SELECT * FROM analysis_result WHERE user_id = $1',
             values: [owner],
@@ -15,7 +15,7 @@ class HistoryRepositories {
         return result.rows;
     }
 
-    async getHistoryById(id) {
+    async getProgressById(id) {
         const query = {
             text: 'SELECT * FROM analysis_result WHERE id = $1',
             values: [id],
@@ -25,7 +25,7 @@ class HistoryRepositories {
         return result.rows;
     }
 
-    async verifyHistoryAccess(id, owner) {
+    async verifyProgressAccess(id, owner) {
         const query = {
             text: 'SELECT * FROM analysis_results WHERE id = $1',
             values: [id],
@@ -37,9 +37,9 @@ class HistoryRepositories {
             return true;
         }
 
-        const history = result.rows[0];
+        const progress = result.rows[0];
 
-        if (history.user_id !== owner) {
+        if (progress.user_id !== owner) {
             return null;
         }
 
@@ -47,4 +47,4 @@ class HistoryRepositories {
     }
 };
 
-export default new HistoryRepositories;
+export default new ProgressRepositories;
