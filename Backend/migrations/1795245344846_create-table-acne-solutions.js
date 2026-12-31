@@ -14,7 +14,11 @@ export const up = (pgm) => {
             type: 'VARCHAR(50)',
             primaryKey: true,
         },
-        solution: {
+        name: {
+            type: 'TEXT',
+            notNull: true,
+        },
+        description: {
             type: 'TEXT',
             notNull: true,
         },

@@ -17,7 +17,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start:dev": "nodemon ./src/server.js",
-    "migrate": "node-pg-migrate"
+    "migrate": "node-pg-migrate",
+    "seed": "node seeders/001_acne_classify_seeder.js && node seeders/002_acne_causes_seeder.js && node seeders/003_acne_causes_relational_seeder.js && node seeders/004_acne_solutions_seeder.js && node seeders/005_acne_solutions_relational_seeder.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
