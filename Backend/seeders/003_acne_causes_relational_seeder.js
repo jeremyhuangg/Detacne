@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { Pool } from 'pg';
 
 const pool = new Pool();
@@ -125,6 +126,7 @@ async function seed() {
     } catch (error) {
         await client.query('ROLLBACK');
         console.error('Acne causes relational seeding failed:', error);
+        process.exitCode = 1;
     } finally {
         client.release();
         await pool.end();
