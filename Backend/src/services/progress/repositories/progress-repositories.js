@@ -144,6 +144,16 @@ class ProgressRepositories {
 
         return progress;
     }
+
+    async deleteProgressById(id) {
+        const query = {
+            text: 'DELETE FROM analysis_results WHERE id = $1 RETURNING id',
+            values: [id],
+        };
+
+        const result = await this.pool.query(query);
+        return result.rows[0];
+    }
 };
 
 export default new ProgressRepositories;

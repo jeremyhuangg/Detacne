@@ -6,5 +6,6 @@ const router = Router();
 
 router.get('/progress', authenticateToken, progressController.getProgress);
 router.get('/progress/:id', authenticateToken, progressController.getProgressById);
+router.delete('/progress/:id', authenticateToken, progressController.deleteProgressById);
 
 export default router;
