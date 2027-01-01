@@ -7,7 +7,7 @@ import { savePayloadSchema } from '../validator/schema.js';
 
 const router = Router();
 
-router.post('/detections', authenticateToken, upload.single('photo'), detectionController.detect);
+router.post('/detections', upload.single('photo'), detectionController.detect);
 router.post('/progress', authenticateToken, validate(savePayloadSchema), detectionController.save);
 
 export default router;
