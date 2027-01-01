@@ -4,13 +4,17 @@ import { InvariantError } from '../../../exceptions/index.js';
 
 class DetectionController{
     async detect (req, res, next) {
-        const { imageKey } = req.validated;
+        if(!req.file) {
+            return next(new InvariantError('Foto wajib diunggah'));
+        }
 
         try {
+            const form = new FormData();
+            form.append('photo', new Blob([req.file.buffer], { type: req.file.mimetype }), req.file.originalname);
+
             const mlResponse = await fetch(`${process.env.FASTAPI_URL}/scan`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ imageKey }),
+                body: form,
             });
 
             if(!mlResponse.ok) {
@@ -18,8 +22,27 @@ class DetectionController{
                 return next(new InvariantError(`Gagal memproses deteksi: ${errText}`));
             }
 
-            const result = await mlResponse.json();
-            return response(res, 200, 'Deteksi berhasil', result);
+            const mlResult = await mlResponse.json();
+            const details = await detectionRepositories.getAcneDetailsByNames(mlResult.acne.map((item) => item.acneName.toLowerCase()));
+            const detailMap = new Map(details.map((d) => [d.acne.toLowerCase(), d]));
+
+            const result = mlResult.acne.map((item) => {
+                const info = detailMap.get(item.acneName.toLowerCase());
+                return {
+                    acneName: info?.acne ?? item.acneName,
+                    jumlah: item.jumlah,
+                    description: info?.description ?? null,
+                    causes: info?.causes ?? [],
+                    solutions: info?.solutions ?? [],
+                };
+            });
+
+            const totalAcne = result.reduce((sum, item) => sum + item.jumlah, 0);
+            return response(res, 200, 'Deteksi berhasil', {
+                imageKey: mlResult.imageKey,
+                result,
+                totalAcne,
+            });
         } catch (error) {
             return next(error);
         }
